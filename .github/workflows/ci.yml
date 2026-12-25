@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  static-probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in Alpine
+        run: |
+          docker run --rm -v "$PWD:/work" alpine:3.25 sh -ec '
+            apk add --no-cache rust binutils
+            cd /work
+            for file in $(find src -name "*.rs"); do
+              awk "length>73 {bad=1} END {exit bad || NR>=37}" "$file"
+            done
+            sh build-alpine-runtime-probe.sh /tmp/probe
+            /tmp/probe/alpine-runtime-probe
+          '
