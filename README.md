@@ -23,6 +23,9 @@ dependencies; they are not required by the installed package.
 
 The package CI runs the probe and uploads the APK. Tagged releases
 publish the APK and its signing public key as separate assets.
+See [docs/APK_RELEASE.md](docs/APK_RELEASE.md) for tagging and
+publishing the signed release.
+
 
 Install a locally built package after trusting its public key:
 
