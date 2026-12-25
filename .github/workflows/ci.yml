@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - name: Build and test in Alpine
         run: |
           docker run --rm -v "$PWD:/work" alpine:3.25 sh -ec '
