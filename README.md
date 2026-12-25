@@ -7,22 +7,33 @@ It reports OS and kernel details, process environment, working
 directory, procfs, mounts, mapped shared libraries, and checks
 kernel interactions used by language runtimes.
 
-## Build in Alpine
+## Build and install as an APK
 
-Boot an Alpine 3.25 guest with `alpine.agent`, then run:
+On Alpine 3.25, install the package build tools and build the APK:
 
 ```sh
-sh /mnt/shared/alpine/runtime-probe/source/build-alpine-runtime-probe.sh
+apk add --no-cache alpine-sdk git rust binutils
+cd packaging
+abuild -r
 ```
 
-The script installs Rust and binutils, compiles with
-`-C target-feature=+crt-static`, and rejects an ELF interpreter
-or any `DT_NEEDED` dynamic-library entry. It installs the executable
-in `/usr/local/bin` and saves a copy in the shared directory.
+The APK installs the statically linked executable at
+`/usr/bin/alpine-runtime-probe`. Rust and binutils are build
+dependencies; they are not required by the installed package.
 
-The host REPL installer in `ch1c0t/alpine.agent` stages this
-repository at a run-specific path and saves its complete install
-stream to `shared/alpine/runtime-probe/<agent-run-id>/install.log`.
+The package CI runs the probe and uploads the APK. Tagged releases
+publish the APK and its signing public key as separate assets.
+
+Install a locally built package after trusting its public key:
+
+```sh
+cp ~/packages/alpine-runtime-probe-*.rsa.pub /etc/apk/keys/
+apk add ~/packages/alpine-runtime-probe-*.apk
+```
+
+The `alpine.agent` host REPL installs the release APK and saves
+the guest package-install stream under
+`shared/alpine/packages/alpine-runtime-probe/<run-id>/install.log`.
 
 ## Compare the same executable
 

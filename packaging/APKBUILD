@@ -1,0 +1,43 @@
+# Maintainer: Anatoly Chernov <chertoly@gmail.com>
+pkgname=alpine-runtime-probe
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Static diagnostics for Linux runtime facilities"
+url="https://github.com/ch1c0t/rust.alpine-runtime-probe"
+arch="x86_64"
+license="unknown"
+options="net"
+makedepends="binutils git rust"
+builddir="$srcdir/$pkgname"
+
+_commit="c614a58a348ada1a3a42599d22de72860c31975f3ee0bc109257f020d4c9b8ed"
+
+prepare() {
+  mkdir -p "$builddir"
+  default_prepare
+  git init --object-format=sha256 "$builddir"
+  git -C "$builddir" remote add origin "$url.git"
+  git -C "$builddir" fetch --depth 1 origin "$_commit"
+  git -C "$builddir" checkout --detach FETCH_HEAD
+}
+
+build() {
+  cd "$builddir"
+  version=$(rustc --version)
+  host=$(rustc -vV | sed -n 's/^host: //p')
+  RUSTC_VERSION="$version" RUSTC_HOST="$host" \
+    rustc --edition=2021 -C opt-level=1 \
+    -C target-feature=+crt-static \
+    src/main.rs -o alpine-runtime-probe
+  ! readelf -l alpine-runtime-probe | grep -q INTERP
+  ! readelf -d alpine-runtime-probe 2>/dev/null | grep -q NEEDED
+}
+
+check() {
+  "$builddir/alpine-runtime-probe"
+}
+
+package() {
+  install -Dm755 "$builddir/alpine-runtime-probe" \
+    "$pkgdir/usr/bin/alpine-runtime-probe"
+}
