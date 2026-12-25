@@ -24,6 +24,8 @@ jobs:
             for file in $(find src -name "*.rs"); do
               awk "length>73 {bad=1} END {exit bad || NR>=37}" "$file"
             done
+            awk "length>73 {bad=1} END {exit bad || NR>=37}" \
+              build-alpine-runtime-probe.sh
             sh build-alpine-runtime-probe.sh /tmp/probe
             /tmp/probe/alpine-runtime-probe
           '
