@@ -46,5 +46,5 @@ apk_file=$(find /work/packages -type f \
 test -n "$apk_file"
 cp "$apk_file" /work/artifacts/alpine-runtime-probe-x86_64.apk
 cp "$pubkey" "/work/artifacts/alpine-runtime-probe.rsa.pub"
-apk add --no-cache --allow-untrusted "$apk_file"
+apk add --no-cache "$apk_file"
 alpine-runtime-probe
