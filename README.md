@@ -35,6 +35,9 @@ The `alpine.agent` host REPL installs the release APK and saves
 the guest package-install stream under
 `shared/alpine/packages/alpine-runtime-probe/<run-id>/install.log`.
 
+See [docs/APK_RELEASE.md](docs/APK_RELEASE.md) for tagging and
+publishing the signed APK release.
+
 ## Compare the same executable
 
 The shared copy is deliberately stored on the 9p mount so that it
