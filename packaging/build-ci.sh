@@ -7,6 +7,7 @@ mkdir -p /home/builder/.abuild /work/artifacts
 mkdir -p /work/packages /work/packaging/src
 mkdir -p /work/packaging/pkg /work/packaging/tmp
 chown -R builder:abuild /home/builder
+chown builder:abuild /work/packaging
 chown -R builder:abuild /work/packaging/src
 chown -R builder:abuild /work/packaging/pkg
 chown -R builder:abuild /work/packaging/tmp
@@ -44,5 +45,6 @@ apk_file=$(find /work/packages -type f \
   -name 'alpine-runtime-probe-*.apk' | head -n 1)
 test -n "$apk_file"
 cp "$apk_file" /work/artifacts/alpine-runtime-probe-x86_64.apk
+cp "$pubkey" "/work/artifacts/alpine-runtime-probe.rsa.pub"
 apk add --no-cache --allow-untrusted "$apk_file"
 alpine-runtime-probe
